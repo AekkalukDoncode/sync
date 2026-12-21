@@ -10,47 +10,66 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px 40px}
 main{max-width:560px;margin:0 auto}
 h1{font-size:34px;line-height:1.05;margin:28px 0 6px;border-top:6px solid var(--ink);padding-top:14px}
+h2{font-size:20px;margin:0 0 8px}
 p{margin:6px 0;color:var(--muted)}
-.status{display:flex;align-items:center;gap:8px;font-weight:600;margin:14px 0 20px}
+.status{display:flex;align-items:center;gap:8px;font-weight:600;margin:14px 0 8px}
 .dot{width:12px;height:12px;border-radius:50%;background:#f59e0b}
 input{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input:focus{outline:none;border-color:var(--red)}
-button{width:100%;min-height:52px;font-size:18px;font-weight:700;border:0;border-radius:10px;background:var(--red);color:#fff;margin-top:10px;cursor:pointer}
-button.alt{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:16px}
-section{border-top:1px solid var(--line);margin-top:26px;padding-top:16px}
+button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;font:700 18px system-ui,-apple-system,sans-serif;border:0;border-radius:10px;background:var(--red);color:#fff;margin-top:10px;cursor:pointer;text-decoration:none;text-align:center;padding:0 12px}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:16px}
+section{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
 label{display:block;font-weight:600;margin-bottom:6px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:6px}
 .room{font-size:26px;font-weight:800;letter-spacing:1px;word-break:break-all}
-#last a{color:var(--red);word-break:break-all}
+#lastBox{display:none;border:2px solid var(--ok);border-radius:12px;padding:12px;margin-top:14px}
+#lastBox b{display:block}
+#lastUrl{color:var(--muted);font-size:14px;word-break:break-all}
 small{color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
   <h1>เปิดพร้อมกัน</h1>
-  <p>ทุกเครื่องที่เปิดหน้านี้ในห้องเดียวกัน ใครส่งลิงก์ ทุกเครื่องจะเปิดเว็บนั้นเองทันที</p>
+  <p>คนหนึ่งหาเว็บ แล้วส่ง ทุกเครื่องในห้องจะเปิดเว็บนั้นเอง หน้านี้ของคนส่งยังอยู่ ส่งเพลงต่อไปได้เรื่อยๆ</p>
   <div class="status"><span class="dot" id="dot"></span><span id="st">กำลังเชื่อมต่อ...</span></div>
 
-  <form id="f" novalidate>
-    <label for="url">ลิงก์ที่จะให้ทุกเครื่องเปิด</label>
-    <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/...">
-    <button>เปิดบนทุกเครื่อง</button>
-  </form>
-  <p id="last"></p>
+  <div id="lastBox">
+    <b id="lastTitle">ส่งให้ทุกเครื่องแล้ว ✓</b>
+    <div id="lastUrl"></div>
+    <a class="btn alt" id="openSelf" target="_blank" rel="noopener">เปิดดูเองด้วย ↗</a>
+  </div>
+
+  <section>
+    <h2><span class="step">1</span>ค้นคอร์ด</h2>
+    <input id="song" type="text" autocomplete="off" placeholder="ชื่อเพลง เช่น ทางของฝุ่น" aria-label="ชื่อเพลง">
+    <a class="btn" id="search" href="https://www.google.com/search?q=%E0%B8%84%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94" target="_blank" rel="noopener">🔎 ค้นใน Google</a>
+    <p><small>Google จะเปิดในแท็บใหม่ (เฉพาะเครื่องคุณ) · กดเข้าเว็บคอร์ดที่ต้องการ → กดปุ่มแชร์ ⬆ → <b>คัดลอก</b> → กลับมาที่แท็บนี้</small></p>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span>ส่งให้ทุกเครื่อง</h2>
+    <button id="paste" type="button">📋 วางลิงก์ที่คัดลอกไว้ แล้วส่ง</button>
+    <form id="f" novalidate>
+      <label for="url" style="margin-top:14px">หรือพิมพ์ / วางลิงก์เอง</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://...">
+      <button class="alt">ส่งลิงก์นี้</button>
+    </form>
+  </section>
 
   <section>
     <label>ห้องของคุณ</label>
     <div class="room" id="roomName"></div>
     <button class="alt" id="copy" type="button">คัดลอกลิงก์ห้อง ส่งให้เครื่องอื่น</button>
     <button class="alt" id="newRoom" type="button">สร้างห้องใหม่</button>
-    <p><small>หลังเปิดเว็บแล้ว กด Back ใน Safari เพื่อกลับมาหน้านี้ แล้วรอลิงก์ถัดไป · ใครมีลิงก์ห้องก็ส่งลิงก์ได้ อย่าแชร์ห้องให้คนนอก</small></p>
-    <p><small>เวอร์ชัน 3</small></p>
+    <p><small><b>เครื่องที่รับ:</b> เว็บจะเปิดเอง ดูเสร็จแล้วกด Back (หรือปัดจากขอบซ้าย) เพื่อกลับมาหน้านี้ ถ้าระหว่างนั้นมีเพลงใหม่ จะเปิดให้เองทันทีที่กลับมา</small></p>
+    <p><small>ใครมีลิงก์ห้องก็ส่งได้ อย่าแชร์ห้องให้คนนอก · เวอร์ชัน 4</small></p>
   </section>
 </main>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
-  // ตัวกลางส่งข้อความฟรี (MQTT สาธารณะ) ถ้าตัวแรกใช้ไม่ได้จะลองตัวถัดไป
   const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   const $ = id => document.getElementById(id);
   const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
@@ -61,58 +80,103 @@ small{color:var(--muted)}
   const topic = 'syncopen/v1/' + room;
   $('roomName').textContent = room;
 
+  // รหัสของแท็บนี้ (เพื่อไม่ให้เครื่องคนส่งเปิดเว็บทับหน้าตัวเอง)
+  let me = ''; try { me = sessionStorage.getItem('me') || ''; if (!me) { me = rnd(); sessionStorage.setItem('me', me); } } catch (e) { me = rnd(); }
+
   // จำ id ข้อความที่เปิดไปแล้ว กันเปิดซ้ำตอนกด Back กลับมา
   const seenKey = 'seen-' + room;
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (e) {}
-  const markSeen = id => { seen.push(id); seen = seen.slice(-50); try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (e) {} };
+  const markSeen = id => { seen.push(id); seen = seen.slice(-80); try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (e) {} };
 
+  let last = null, lastMsgAt = 0, helloTimer = null;
   function setStatus(ok, text) { $('dot').style.background = ok ? 'var(--ok)' : '#ef4444'; $('st').textContent = text; }
 
-  let client = null, brokerIdx = 0, failTimer = null;
+  function fixUrl(url) {
+    try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return ''; if (!u.hostname.includes('.')) u.hostname += '.com'; return u.href; } catch (e) { return ''; }
+  }
 
+  function showSent(url) {
+    $('lastBox').style.display = 'block';
+    $('lastUrl').textContent = url;
+    $('openSelf').href = url;
+  }
+
+  let client = null, brokerIdx = 0, failTimer = null;
   function connect() {
     if (!window.mqtt) { setStatus(false, 'โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรช'); return; }
     if (client) client.end(true);
     setStatus(false, 'กำลังเชื่อมต่อ...');
     const c = client = mqtt.connect(BROKERS[brokerIdx], { clientId: 'so_' + rnd(), clean: true, reconnectPeriod: 2000, connectTimeout: 8000 });
     clearTimeout(failTimer);
-    // ต่อไม่ได้ใน 10 วิ → ลองตัวกลางถัดไป
     failTimer = setTimeout(() => { if (c === client && !c.connected) { brokerIdx = (brokerIdx + 1) % BROKERS.length; connect(); } }, 10000);
-    c.on('connect', () => { c.subscribe(topic, { qos: 1 }); setStatus(true, 'เชื่อมต่อแล้ว · รอลิงก์'); });
+    c.on('connect', () => {
+      c.subscribe([topic, topic + '/hello'], { qos: 1 }, () => c.publish(topic + '/hello', JSON.stringify({ by: me }), { qos: 1 }));
+      setStatus(true, 'เชื่อมต่อแล้ว · รอลิงก์');
+    });
     c.on('offline', () => setStatus(false, 'หลุด กำลังต่อใหม่...'));
     c.on('message', (t, payload) => {
       let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
-      if (!m || typeof m.id !== 'string' || seen.includes(m.id)) return;
+      if (!m) return;
+      if (t === topic + '/hello') { if (m.by !== me) onHello(); return; }
+      if (typeof m.id !== 'string') return;
+      lastMsgAt = Date.now();
+      const url = fixUrl(String(m.url || '').trim());
+      if (!url) return;
+      if (!last || (m.ts || 0) >= (last.ts || 0)) last = { id: m.id, url, by: m.by || '', ts: m.ts || Date.now() };
+      if (m.by === me) { showSent(url); setStatus(true, 'ส่งแล้ว · ค้นเพลงถัดไปได้เลย'); return; }
+      if (seen.includes(m.id)) return;
       markSeen(m.id);
-      let url = String(m.url || '').trim();
-      if (!/^https?:\/\//i.test(url)) return;
-      // ลิงก์จากหน้าเวอร์ชันเก่า เช่น https://google → แก้เป็น https://google.com
-      try { const u = new URL(url); if (!u.hostname.includes('.')) { u.hostname += '.com'; url = u.href; } } catch (e) { return; }
       setStatus(true, 'กำลังเปิด ' + url);
-      location.href = url; // เปิดเว็บนั้นในแท็บนี้เลย
+      location.href = url; // เครื่องที่รับ: เปิดเว็บนั้นในแท็บนี้
     });
   }
 
-  // แปลงสิ่งที่พิมพ์เป็นลิงก์: "google" → google.com, มีเว้นวรรคหรือภาษาไทย → ค้นหาใน Google
+  // เครื่องที่เพิ่งกลับมา/เพิ่งเข้าห้อง ถามหาลิงก์ล่าสุด
+  function onHello() {
+    if (!last) return;
+    if (last.by === me) return client.publish(topic, JSON.stringify(last), { qos: 1 });
+    const t0 = Date.now(); clearTimeout(helloTimer);
+    helloTimer = setTimeout(() => { if (lastMsgAt < t0 && client && client.connected) client.publish(topic, JSON.stringify(last), { qos: 1 }); }, 1500 + Math.random() * 2000);
+  }
+
+  // แปลงสิ่งที่พิมพ์/วางเป็นลิงก์
   function toUrl(text) {
-    let t = text.trim();
+    let t = String(text || '').trim();
     if (!t) return '';
-    if (/^https?:\/\//i.test(t)) return t;
+    const found = t.match(/https?:\/\/[^\s"'<>]+/i);
+    if (found) return fixUrl(found[0]);
     if (/\s/.test(t) || /[^\x00-\x7f]/.test(t)) return 'https://www.google.com/search?q=' + encodeURIComponent(t);
     if (!t.includes('.')) t += '.com';
-    return 'https://' + t;
+    return fixUrl('https://' + t);
   }
+
+  function send(url) {
+    if (!url) { setStatus(false, 'ไม่พบลิงก์ ลองคัดลอกลิงก์อีกครั้ง'); return false; }
+    if (!client || !client.connected) { setStatus(false, 'ยังไม่ได้เชื่อมต่อ รอสักครู่แล้วลองใหม่'); return false; }
+    client.publish(topic, JSON.stringify({ id: rnd(), url, by: me, ts: Date.now() }), { qos: 1 }, err => {
+      if (err) setStatus(false, 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
+    });
+    return true;
+  }
+
+  $('song').addEventListener('input', () => {
+    $('search').href = 'https://www.google.com/search?q=' + encodeURIComponent('คอร์ด ' + $('song').value.trim());
+  });
+
+  $('paste').addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (send(toUrl(text))) $('url').value = '';
+    } catch (e) {
+      setStatus(false, 'วางอัตโนมัติไม่ได้ ให้กดค้างที่ช่องด้านล่างแล้วเลือก "วาง"');
+      $('url').focus();
+    }
+  });
 
   $('f').addEventListener('submit', e => {
     e.preventDefault();
-    const url = toUrl($('url').value);
-    if (!url) return;
-    if (!client || !client.connected) { setStatus(false, 'ยังไม่ได้เชื่อมต่อ รอสักครู่แล้วลองใหม่'); return; }
-    client.publish(topic, JSON.stringify({ id: rnd(), url }), { qos: 1 }, err => {
-      if (err) setStatus(false, 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
-      else { $('url').value = ''; setStatus(true, 'ส่งแล้ว กำลังเปิด...'); }
-    });
+    if (send(toUrl($('url').value))) $('url').value = '';
   });
 
   $('copy').addEventListener('click', async () => {
@@ -121,7 +185,7 @@ small{color:var(--muted)}
   });
   $('newRoom').addEventListener('click', () => { location.hash = rnd(); location.reload(); });
 
-  // กลับมาด้วยปุ่ม Back (Safari เก็บหน้าไว้) หรือกลับเข้าแอป → ต่อใหม่
+  // กลับมาด้วยปุ่ม Back หรือกลับเข้าแท็บนี้ → ต่อใหม่และถามหาลิงก์ล่าสุด
   addEventListener('pageshow', e => { if (e.persisted) connect(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (!client || !client.connected)) connect(); });
 
@@ -130,4 +194,3 @@ small{color:var(--muted)}
 </script>
 </body>
 </html>
-
