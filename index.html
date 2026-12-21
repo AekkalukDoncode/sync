@@ -91,11 +91,20 @@ small{color:var(--muted)}
     });
   }
 
+  // แปลงสิ่งที่พิมพ์เป็นลิงก์: "google" → google.com, มีเว้นวรรคหรือภาษาไทย → ค้นหาใน Google
+  function toUrl(text) {
+    let t = text.trim();
+    if (!t) return '';
+    if (/^https?:\/\//i.test(t)) return t;
+    if (/\s/.test(t) || /[^\x00-\x7f]/.test(t)) return 'https://www.google.com/search?q=' + encodeURIComponent(t);
+    if (!t.includes('.')) t += '.com';
+    return 'https://' + t;
+  }
+
   $('f').addEventListener('submit', e => {
     e.preventDefault();
-    let url = $('url').value.trim();
+    const url = toUrl($('url').value);
     if (!url) return;
-    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
     if (!client || !client.connected) { setStatus(false, 'ยังไม่ได้เชื่อมต่อ รอสักครู่แล้วลองใหม่'); return; }
     client.publish(topic, JSON.stringify({ id: rnd(), url }), { qos: 1 }, err => {
       if (err) setStatus(false, 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
