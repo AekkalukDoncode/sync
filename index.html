@@ -43,6 +43,7 @@ small{color:var(--muted)}
     <button class="alt" id="copy" type="button">คัดลอกลิงก์ห้อง ส่งให้เครื่องอื่น</button>
     <button class="alt" id="newRoom" type="button">สร้างห้องใหม่</button>
     <p><small>หลังเปิดเว็บแล้ว กด Back ใน Safari เพื่อกลับมาหน้านี้ แล้วรอลิงก์ถัดไป · ใครมีลิงก์ห้องก็ส่งลิงก์ได้ อย่าแชร์ห้องให้คนนอก</small></p>
+    <p><small>เวอร์ชัน 3</small></p>
   </section>
 </main>
 
@@ -84,8 +85,10 @@ small{color:var(--muted)}
       let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!m || typeof m.id !== 'string' || seen.includes(m.id)) return;
       markSeen(m.id);
-      const url = String(m.url || '').trim();
+      let url = String(m.url || '').trim();
       if (!/^https?:\/\//i.test(url)) return;
+      // ลิงก์จากหน้าเวอร์ชันเก่า เช่น https://google → แก้เป็น https://google.com
+      try { const u = new URL(url); if (!u.hostname.includes('.')) { u.hostname += '.com'; url = u.href; } } catch (e) { return; }
       setStatus(true, 'กำลังเปิด ' + url);
       location.href = url; // เปิดเว็บนั้นในแท็บนี้เลย
     });
