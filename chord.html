@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>คอร์ดซิงก์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111,#f1f1f1);--muted:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2b30);--bar:light-dark(#f4f4f4,#1a1b20);--chord:light-dark(#d1002a,#ff5c6c);--accent:#e4002b;--ok:#16a34a;--fs:20px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;border:0;border-radius:10px;background:var(--line);padding:0 12px;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 10px 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.st{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-right:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:none}
+.grp{display:flex;align-items:center;background:var(--line);border-radius:10px}
+.grp button{background:none;padding:0 10px}
+.grp span{font-size:14px;font-weight:600;min-width:52px;text-align:center}
+#lead.me{background:var(--accent);color:#fff}
+#auto.on{background:var(--ok);color:#fff}
+#newSong{background:var(--accent);color:#fff}
+main{max-width:900px;margin:0 auto;padding:14px 14px 70vh}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.1;margin:6px 0 14px}
+.empty{text-align:center;padding:60px 10px;color:var(--muted)}
+.empty b{display:block;font-size:24px;color:var(--ink);margin-bottom:8px}
+pre{margin:0;font:var(--fs)/1.55 ui-monospace,Menlo,Consolas,"Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ch{color:var(--chord);font-weight:700}
+.imgs img{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:6px}
+.who{font-size:13px;color:var(--muted);margin-top:4px}
+dialog{width:min(640px,96vw);max-height:92vh;border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px;display:flex;flex-direction:column;gap:10px}
+dialog h2{margin:0;font-size:22px}
+label{font-weight:600;font-size:15px}
+input[type=text],textarea{width:100%;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:34vh;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.search{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:2px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.acts{display:flex;gap:8px}
+.acts button{flex:1}
+.acts .go{background:var(--accent);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:.95}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row">
+    <div class="st"><span class="dot" id="dot"></span><span id="st">กำลังเชื่อมต่อ...</span></div>
+    <button id="room" type="button" title="คัดลอกลิงก์ห้อง">ห้อง</button>
+    <button id="newSong" type="button">+ เพลง</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button id="lead" type="button">ขอเป็นคนนำ</button>
+    <button id="auto" type="button" hidden>▶ เลื่อนอัตโนมัติ</button>
+    <div class="grp" id="speedGrp" hidden><button id="slower" type="button" aria-label="ช้าลง">−</button><span id="speed">ช้า</span><button id="faster" type="button" aria-label="เร็วขึ้น">+</button></div>
+    <div class="grp"><button id="keyDown" type="button" aria-label="ลดคีย์">♭</button><span id="key">คีย์ 0</span><button id="keyUp" type="button" aria-label="เพิ่มคีย์">♯</button></div>
+    <div class="grp"><button id="small" type="button" aria-label="ตัวเล็กลง">A−</button><button id="big" type="button" aria-label="ตัวใหญ่ขึ้น">A+</button></div>
+  </div>
+</div>
+
+<main id="sheet">
+  <div class="empty"><b>ยังไม่มีเพลง</b>กด "+ เพลง" เพื่อค้นคอร์ด แล้ววางเนื้อคอร์ดหรือภาพหน้าจอคอร์ด<br>ทุกเครื่องในห้องจะเห็นเพลงเดียวกัน และเลื่อนตามคนนำ</div>
+</main>
+
+<dialog id="dlg">
+  <form id="songForm" method="dialog" novalidate>
+    <h2>เพลงใหม่</h2>
+    <label for="title">ชื่อเพลง</label>
+    <input type="text" id="title" autocomplete="off" placeholder="เช่น ทางของฝุ่น">
+    <a class="search" id="searchLink" href="https://www.google.com/search?q=%E0%B8%84%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94" target="_blank" rel="noopener">🔎 ค้นคอร์ดใน Google (เปิดแท็บใหม่)</a>
+    <p class="hint">ในเว็บคอร์ด: ถ้าเป็นตัวหนังสือ กดค้างเพื่อคัดลอกแล้ววางด้านล่าง · ถ้าเป็นรูป ให้แคปหน้าจอแล้วเลือกรูปด้านล่าง (เลือกได้หลายรูป) แล้วกลับมาแท็บนี้</p>
+    <label for="text">วางเนื้อคอร์ด</label>
+    <textarea id="text" placeholder="C        G       Am&#10;เนื้อเพลงบรรทัดแรก..."></textarea>
+    <label for="pics">หรือเลือกภาพหน้าจอคอร์ด</label>
+    <input type="file" id="pics" accept="image/*" multiple>
+    <p class="hint" id="picInfo"></p>
+    <div class="acts"><button type="button" id="cancel">ยกเลิก</button><button type="submit" class="go" id="send">ส่งให้ทุกเครื่อง</button></div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const $ = id => document.getElementById(id);
+  const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  // ---------- ห้อง ----------
+  let room = location.hash.slice(1).replace(/[^a-z0-9]/gi, '');
+  if (room.length < 8) { room = rnd(); history.replaceState(null, '', '#' + room); }
+  const T = 'chordsync/v1/' + room + '/';
+  // รหัสของเครื่องนี้ (แยกตามแท็บ ใช้รู้ว่าใครเป็นคนนำ)
+  let me = ''; try { me = sessionStorage.getItem('me') || ''; if (!me) { me = rnd(); sessionStorage.setItem('me', me); } } catch (e) { me = rnd(); }
+  $('room').textContent = 'ห้อง ' + room.slice(0, 4) + '…';
+
+  // ---------- สถานะ ----------
+  let song = null, key = 0, leader = '', pendingPos = null, applying = false;
+  let fs = store.get('fs', 20);
+  const isLeader = () => leader === me;
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+  function setStatus(ok, text) { $('dot').style.background = ok ? 'var(--ok)' : '#ef4444'; $('st').textContent = text; }
+  function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('fs', fs); }
+  applyFs();
+
+  // ---------- คอร์ด + เปลี่ยนคีย์ ----------
+  const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const FLAT = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
+  const CHORD = /^\(?([A-G](?:#|b)?)((?:m|maj|min|dim|aug|sus|add|M)?[0-9]*(?:sus[24]?|add[0-9]+|[b#][0-9]+|maj[0-9]*|M[0-9]*|m[0-9]*|dim[0-9]*|aug|\+|°|ø)*)(?:\/([A-G](?:#|b)?))?\)?$/;
+  const shift = (n, k) => { const s = FLAT[n] || n; const i = SHARP.indexOf(s); return i < 0 ? n : SHARP[(i + k % 12 + 12) % 12]; };
+  const isChordTok = t => CHORD.test(t) || /^(\||-|x[0-9]+|\*|\.+|\/|\(|\)|[0-9]+x)$/i.test(t);
+  function isChordLine(line) {
+    const toks = line.trim().split(/\s+/).filter(Boolean);
+    return toks.length > 0 && toks.some(t => CHORD.test(t)) && toks.every(isChordTok);
+  }
+  function renderLine(line) {
+    if (!isChordLine(line)) return esc(line);
+    return line.split(/(\s+)/).map(tok => {
+      const m = tok.match(CHORD);
+      if (!m) return esc(tok);
+      let out = shift(m[1], key) + m[2] + (m[3] ? '/' + shift(m[3], key) : '');
+      if (tok.startsWith('(')) out = '(' + out; if (tok.endsWith(')')) out += ')';
+      return `<span class="ch">${esc(out)}</span>`;
+    }).join('');
+  }
+
+  // ---------- แสดงเพลง ----------
+  function render() {
+    $('key').textContent = 'คีย์ ' + (key > 0 ? '+' : '') + key;
+    if (!song || (!song.text && !(song.images || []).length)) {
+      $('sheet').innerHTML = '<div class="empty"><b>ยังไม่มีเพลง</b>กด "+ เพลง" เพื่อค้นคอร์ด แล้ววางเนื้อคอร์ดหรือภาพหน้าจอคอร์ด<br>ทุกเครื่องในห้องจะเห็นเพลงเดียวกัน และเลื่อนตามคนนำ</div>';
+      return;
+    }
+    const text = song.text ? `<pre>${song.text.split('\n').map(renderLine).join('\n')}</pre>` : '';
+    const imgs = (song.images || []).filter(u => /^data:image\/(jpeg|png|webp);base64,/.test(u)).map(u => `<img alt="" src="${u}">`).join('');
+    $('sheet').innerHTML = `<h1>${esc(song.title || 'ไม่มีชื่อเพลง')}</h1>${text}<div class="imgs">${imgs}</div>`;
+    $('sheet').querySelectorAll('img').forEach(im => im.addEventListener('load', () => { if (pendingPos !== null) scrollToPos(pendingPos); }));
+  }
+
+  function renderLead() {
+    const l = isLeader();
+    $('lead').textContent = l ? '★ คุณเป็นคนนำ' : (leader ? 'ขอเป็นคนนำ' : 'ขอเป็นคนนำ (ยังไม่มี)');
+    $('lead').classList.toggle('me', l);
+    $('auto').hidden = $('speedGrp').hidden = !l;
+    if (!l) stopAuto();
+  }
+
+  // ---------- เลื่อนซิงก์ ----------
+  const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  function scrollToPos(p) {
+    if (isLeader()) return;
+    applying = true;
+    window.scrollTo(0, Math.round(p * maxScroll()));
+    setTimeout(() => { applying = false; }, 60);
+  }
+  let lastSent = 0, trail = null;
+  function sendPos() {
+    if (!client || !client.connected || !isLeader()) return;
+    const p = Math.min(1, Math.max(0, scrollY / maxScroll()));
+    client.publish(T + 'pos', JSON.stringify({ p, by: me }), { qos: 0 });
+    lastSent = Date.now();
+  }
+  addEventListener('scroll', () => {
+    if (applying || !isLeader()) return;
+    clearTimeout(trail);
+    if (Date.now() - lastSent > 90) sendPos();
+    trail = setTimeout(sendPos, 120);
+  }, { passive: true });
+
+  // เลื่อนอัตโนมัติ (คนนำเท่านั้น)
+  const SPEEDS = [['ช้ามาก', 12], ['ช้า', 20], ['กลาง', 32], ['เร็ว', 50], ['เร็วมาก', 75]];
+  let sp = store.get('sp', 1), autoOn = false, lastT = 0, acc = 0;
+  function showSpeed() { $('speed').textContent = SPEEDS[sp][0]; store.set('sp', sp); }
+  showSpeed();
+  function tick(t) {
+    if (!autoOn) return;
+    if (lastT) { acc += SPEEDS[sp][1] * (t - lastT) / 1000; const d = Math.floor(acc); if (d) { acc -= d; window.scrollBy(0, d); } }
+    lastT = t;
+    if (scrollY >= maxScroll() - 1) { stopAuto(); return; }
+    requestAnimationFrame(tick);
+  }
+  function stopAuto() { autoOn = false; $('auto').classList.remove('on'); $('auto').textContent = '▶ เลื่อนอัตโนมัติ'; }
+  $('auto').onclick = () => { if (autoOn) return stopAuto(); autoOn = true; lastT = 0; acc = 0; $('auto').classList.add('on'); $('auto').textContent = '❚❚ หยุด'; requestAnimationFrame(tick); };
+  $('slower').onclick = () => { sp = Math.max(0, sp - 1); showSpeed(); };
+  $('faster').onclick = () => { sp = Math.min(SPEEDS.length - 1, sp + 1); showSpeed(); };
+
+  // ---------- MQTT ----------
+  let client = null, brokerIdx = 0, failTimer = null;
+  function connect() {
+    if (!window.mqtt) { setStatus(false, 'โหลดไม่สำเร็จ ตรวจเน็ตแล้วรีเฟรช'); return; }
+    if (client) client.end(true);
+    setStatus(false, 'กำลังเชื่อมต่อ...');
+    const c = client = mqtt.connect(BROKERS[brokerIdx], { clientId: 'cs_' + rnd(), clean: true, reconnectPeriod: 2000, connectTimeout: 8000 });
+    clearTimeout(failTimer);
+    failTimer = setTimeout(() => { if (c === client && !c.connected) { brokerIdx = (brokerIdx + 1) % BROKERS.length; connect(); } }, 10000);
+    c.on('connect', () => {
+      c.subscribe(T + '#', { qos: 1 }, () => c.publish(T + 'hello', JSON.stringify({ by: me }), { qos: 1 }));
+      setStatus(true, 'เชื่อมต่อแล้ว');
+    });
+    c.on('offline', () => setStatus(false, 'หลุด กำลังต่อใหม่...'));
+    c.on('message', (topic, payload) => {
+      const name = topic.slice(T.length);
+      let m = null; try { m = payload.length ? JSON.parse(payload.toString()) : null; } catch (e) { return; }
+      if (name === 'song') setSong(m);
+      else if (name === 'key') setKey(m && m.k);
+      else if (name === 'lead') setLead(m && m.id);
+      else if (name === 'pos') { if (m && m.by !== me) setPos(m.p); }
+      else if (name === 'hello') { if (m && m.by !== me) onHello(); }
+      else if (name === 'state') {
+        lastStateAt = Date.now();
+        if (!m || m.by === me) return;
+        if (m.song && (!song || song.id !== m.song.id)) setSong(m.song, true);
+        setKey(m.k);
+        if (m.lead) setLead(m.lead, true);
+        if (typeof m.p === 'number') setPos(m.p);
+      }
+    });
+  }
+
+  function setSong(m, quiet) {
+    const isNew = !song || !m || song.id !== m.id;
+    song = m && typeof m === 'object' ? { id: String(m.id || ''), title: String(m.title || ''), text: String(m.text || ''), images: Array.isArray(m.images) ? m.images.map(String) : [], by: String(m.by || '') } : null;
+    render();
+    if (isNew && song && song.by !== me && !quiet) { toast('เพลงใหม่: ' + (song.title || 'ไม่มีชื่อ')); pendingPos = 0; scrollToPos(0); }
+  }
+  function setKey(k) { key = Number.isInteger(k) ? Math.max(-11, Math.min(11, k)) : 0; render(); if (pendingPos !== null) scrollToPos(pendingPos); }
+  function setLead(id, quiet) {
+    const was = leader; leader = typeof id === 'string' ? id : '';
+    renderLead();
+    if (!quiet && was !== leader) toast(isLeader() ? 'คุณเป็นคนนำแล้ว' : 'เปลี่ยนคนนำแล้ว');
+  }
+  function setPos(p) { if (typeof p === 'number') { pendingPos = p; scrollToPos(p); } }
+
+  // เครื่องที่เพิ่งเข้าห้องจะถาม → คนนำ (หรือเครื่องอื่นถ้าไม่มีคนนำ) ส่งเพลงปัจจุบันให้
+  let lastStateAt = 0, helloTimer = null;
+  function onHello() {
+    if (!song && !leader) return;
+    if (isLeader()) return sendState();
+    const t0 = Date.now(); clearTimeout(helloTimer);
+    helloTimer = setTimeout(() => { if (lastStateAt < t0) sendState(); }, 1500 + Math.random() * 2000);
+  }
+  function sendState() {
+    if (!client || !client.connected) return;
+    const p = isLeader() ? Math.min(1, Math.max(0, scrollY / maxScroll())) : pendingPos;
+    client.publish(T + 'state', JSON.stringify({ song, k: key, lead: leader, p, by: me }), { qos: 1 });
+  }
+
+  const pub = (name, obj, cb) => {
+    if (!client || !client.connected) { toast('ยังไม่ได้เชื่อมต่อ รอสักครู่'); return false; }
+    client.publish(T + name, JSON.stringify(obj), { qos: 1 }, cb);
+    return true;
+  };
+
+  $('lead').onclick = () => { if (!isLeader()) pub('lead', { id: me }); };
+  const changeKey = d => { const k = Math.abs(key + d) > 11 ? 0 : key + d; if (pub('key', { k })) setKey(k); };
+  $('keyUp').onclick = () => changeKey(1);
+  $('keyDown').onclick = () => changeKey(-1);
+  $('small').onclick = () => { fs = Math.max(12, fs - 2); applyFs(); };
+  $('big').onclick = () => { fs = Math.min(44, fs + 2); applyFs(); };
+  $('room').onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); toast('คัดลอกลิงก์ห้องแล้ว ส่งให้เพื่อนได้เลย'); }
+    catch (e) { toast(location.href); }
+  };
+
+  // ---------- เพิ่มเพลง ----------
+  let pics = [];
+  $('newSong').onclick = () => { $('songForm').reset(); pics = []; $('picInfo').textContent = ''; updateSearch(); $('dlg').showModal(); };
+  $('cancel').onclick = () => $('dlg').close();
+  function updateSearch() { $('searchLink').href = 'https://www.google.com/search?q=' + encodeURIComponent('คอร์ด ' + $('title').value.trim()); }
+  $('title').addEventListener('input', updateSearch);
+
+  // ย่อรูปให้เล็กพอส่งผ่านเน็ต
+  function shrink(file, maxW, q) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const s = Math.min(1, maxW / im.naturalWidth), cv = document.createElement('canvas');
+        cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+        const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', q));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+      im.src = url;
+    });
+  }
+  $('pics').addEventListener('change', e => { pics = Array.from(e.target.files || []).slice(0, 8); $('picInfo').textContent = pics.length ? `เลือกแล้ว ${pics.length} รูป` : ''; });
+
+  $('songForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('title').value.trim(), text = $('text').value.replace(/\r/g, '').replace(/\s+$/, '');
+    if (!text && !pics.length) { toast('วางเนื้อคอร์ด หรือเลือกภาพหน้าจออย่างน้อย 1 รูป'); return; }
+    $('send').disabled = true; $('send').textContent = 'กำลังเตรียม...';
+    try {
+      let images = [], payload;
+      for (const [w, q] of [[1100, 0.62], [900, 0.5], [700, 0.42], [560, 0.35]]) {
+        images = []; for (const f of pics) images.push(await shrink(f, w, q));
+        payload = { id: rnd(), title, text, images, by: me };
+        if (JSON.stringify(payload).length < 700000) break;
+      }
+      if (JSON.stringify(payload).length >= 700000) { toast('รูปใหญ่หรือเยอะเกินไป ลองเลือกให้น้อยลง'); return; }
+      pub('song', payload, err => {
+        if (err) { toast('ส่งไม่สำเร็จ ลองใหม่'); return; }
+        if (key) pub('key', { k: 0 });
+        if (!isLeader()) pub('lead', { id: me });
+        $('dlg').close(); scrollTo(0, 0); setTimeout(sendPos, 300); toast('ส่งเพลงให้ทุกเครื่องแล้ว');
+      });
+    } catch (err) {
+      toast('เปิดรูปไม่ได้ ลองเลือกรูปอื่น');
+    } finally {
+      $('send').disabled = false; $('send').textContent = 'ส่งให้ทุกเครื่อง';
+    }
+  });
+
+  // ---------- กันจอดับ + ต่อใหม่ ----------
+  let lock = null;
+  const wake = () => { if ('wakeLock' in navigator && !lock) navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => lock = null); }).catch(() => {}); };
+  addEventListener('pointerdown', wake);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); if (!client || !client.connected) connect(); } });
+  addEventListener('pageshow', e => { if (e.persisted) connect(); });
+
+  render(); renderLead(); connect();
+}
+</script>
+</body>
+</html>
