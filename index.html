@@ -58,12 +58,30 @@ small{color:var(--muted)}
   </section>
 
   <section>
+    <h2>⚡ เร็วกว่า: ส่งจากปุ่มแชร์ได้เลย</h2>
+    <p>ทำครั้งเดียว: สร้างคำสั่งลัด "ส่งให้วง" ในแอปคำสั่งลัด (Shortcuts) ของ iPhone คนนำ หลังจากนั้นอยู่หน้าเว็บคอร์ดไหนก็ตาม กด <b>แชร์ ⬆ → ส่งให้วง</b> ทุกเครื่องเปิดตามทันที ไม่ต้องกลับมาหน้านี้</p>
+    <details>
+      <summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">วิธีสร้างคำสั่งลัด (แตะเพื่อดู)</summary>
+      <ol style="padding-left:20px;color:var(--muted)">
+        <li>กดปุ่มด้านล่างเพื่อคัดลอกลิงก์ของห้องนี้</li>
+        <li>เปิดแอป <b>คำสั่งลัด</b> → แตะ <b>+</b> → ตั้งชื่อ <b>ส่งให้วง</b></li>
+        <li>แตะ ⓘ (หรือชื่อด้านบน) → เปิด <b>แสดงในแผ่นแชร์</b> (Show in Share Sheet) → ให้รับ <b>URL</b> และ <b>หน้าเว็บ Safari</b></li>
+        <li>เพิ่มการทำงาน <b>เข้ารหัส URL</b> (URL Encode) ให้มันเข้ารหัส <b>อินพุตคำสั่งลัด</b></li>
+        <li>เพิ่มการทำงาน <b>รับเนื้อหาของ URL</b> (Get Contents of URL) → ในช่อง URL ให้วางลิงก์ที่คัดลอกไว้ แล้วต่อท้ายด้วยตัวแปร <b>ข้อความที่เข้ารหัส URL</b></li>
+        <li>เสร็จ · ลองที่หน้าเว็บคอร์ด: แชร์ ⬆ → เลื่อนหา <b>ส่งให้วง</b></li>
+      </ol>
+    </details>
+    <div id="scUrl" style="font-size:13px;color:var(--muted);word-break:break-all;margin-top:8px"></div>
+    <button class="alt" id="scCopy" type="button">คัดลอกลิงก์สำหรับคำสั่งลัด</button>
+  </section>
+
+  <section>
     <label>ห้องของคุณ</label>
     <div class="room" id="roomName"></div>
     <button class="alt" id="copy" type="button">คัดลอกลิงก์ห้อง ส่งให้เครื่องอื่น</button>
     <button class="alt" id="newRoom" type="button">สร้างห้องใหม่</button>
     <p><small><b>เครื่องที่รับ:</b> เว็บจะเปิดเอง ดูเสร็จแล้วกด Back (หรือปัดจากขอบซ้าย) เพื่อกลับมาหน้านี้ ถ้าระหว่างนั้นมีเพลงใหม่ จะเปิดให้เองทันทีที่กลับมา</small></p>
-    <p><small>ใครมีลิงก์ห้องก็ส่งได้ อย่าแชร์ห้องให้คนนอก · เวอร์ชัน 4</small></p>
+    <p><small>ใครมีลิงก์ห้องก็ส่งได้ อย่าแชร์ห้องให้คนนอก · เวอร์ชัน 5</small></p>
   </section>
 </main>
 
@@ -121,15 +139,41 @@ small{color:var(--muted)}
       if (t === topic + '/hello') { if (m.by !== me) onHello(); return; }
       if (typeof m.id !== 'string') return;
       lastMsgAt = Date.now();
-      const url = fixUrl(String(m.url || '').trim());
-      if (!url) return;
-      if (!last || (m.ts || 0) >= (last.ts || 0)) last = { id: m.id, url, by: m.by || '', ts: m.ts || Date.now() };
-      if (m.by === me) { showSent(url); setStatus(true, 'ส่งแล้ว · ค้นเพลงถัดไปได้เลย'); return; }
-      if (seen.includes(m.id)) return;
-      markSeen(m.id);
-      setStatus(true, 'กำลังเปิด ' + url);
-      location.href = url; // เครื่องที่รับ: เปิดเว็บนั้นในแท็บนี้
+      handleLink(m.id, m.url, m.by || '', m.ts || Date.now());
     });
+  }
+
+  function handleLink(id, rawUrl, by, ts) {
+    const url = fixUrl(String(rawUrl || '').trim());
+    if (!url) return;
+    if (!last || ts >= (last.ts || 0)) last = { id, url, by, ts };
+    if (by === me) { showSent(url); setStatus(true, 'ส่งแล้ว · ค้นเพลงถัดไปได้เลย'); return; }
+    if (seen.includes(id)) return;
+    markSeen(id);
+    setStatus(true, 'กำลังเปิด ' + url);
+    location.href = url; // เครื่องที่รับ: เปิดเว็บนั้นในแท็บนี้
+  }
+
+  // ---------- ช่องทางที่ 2: ส่งจากปุ่มแชร์ของ iPhone (คำสั่งลัด) ผ่าน ntfy.sh ----------
+  const NTFY = 'https://ntfy.sh/syncopen-' + room;
+  let es = null;
+  function textToLink(t) { const f = String(t || '').match(/https?:\/\/[^\s"'<>]+/i); return f ? f[0] : ''; }
+  async function pollLatest() {
+    // กลับมาหน้านี้ → ดูว่าระหว่างที่ไม่อยู่ มีเพลงใหม่ส่งมาทางคำสั่งลัดไหม (ย้อนหลัง 30 นาที)
+    try {
+      const r = await fetch(NTFY + '/json?poll=1&since=30m', { cache: 'no-store' });
+      const msgs = (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message');
+      const m = msgs[msgs.length - 1];
+      if (m && (!last || m.time * 1000 > last.ts)) handleLink('n_' + m.id, textToLink(m.message), '', m.time * 1000);
+    } catch (e) {}
+  }
+  function listenNtfy() {
+    if (es) es.close();
+    es = new EventSource(NTFY + '/sse?since=' + Math.floor(Date.now() / 1000));
+    es.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event === 'message') handleLink('n_' + m.id, textToLink(m.message), '', m.time * 1000);
+    };
   }
 
   // เครื่องที่เพิ่งกลับมา/เพิ่งเข้าห้อง ถามหาลิงก์ล่าสุด
@@ -186,10 +230,22 @@ small{color:var(--muted)}
   $('newRoom').addEventListener('click', () => { location.hash = rnd(); location.reload(); });
 
   // กลับมาด้วยปุ่ม Back หรือกลับเข้าแท็บนี้ → ต่อใหม่และถามหาลิงก์ล่าสุด
-  addEventListener('pageshow', e => { if (e.persisted) connect(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (!client || !client.connected)) connect(); });
+  addEventListener('pageshow', e => { if (e.persisted) { connect(); listenNtfy(); pollLatest(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!client || !client.connected) connect();
+    if (!es || es.readyState === 2) listenNtfy();
+    pollLatest();
+  });
 
-  connect();
+  // ลิงก์สำหรับใส่ในคำสั่งลัด
+  $('scUrl').textContent = NTFY + '/publish?message=';
+  $('scCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(NTFY + '/publish?message='); $('scCopy').textContent = 'คัดลอกแล้ว ✓'; }
+    catch (e) { $('scCopy').textContent = 'คัดลอกไม่ได้ ให้กดค้างที่ลิงก์ด้านบน'; }
+  });
+
+  connect(); listenNtfy(); pollLatest();
 }
 </script>
 </body>
